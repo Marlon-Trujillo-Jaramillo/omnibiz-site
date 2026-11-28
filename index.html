@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OmniBiz — vende en segundos</title>
+<meta name="description" content="App de punto de venta e inventario para pequeños negocios. Vende rápido, controla el stock, maneja clientes y fiado. Funciona sin internet, con datos cifrados en tu dispositivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --char:#15161A;      /* charcoal field */
+    --char-2:#20222A;     /* panel on charcoal */
+    --char-line:#33363F;
+    --coral:#FF5A3C;      /* coral field / energy */
+    --lime:#C2F23D;       /* "¡vendido!" */
+    --cream:#F6F1E6;      /* paper field */
+    --cream-line:#E4DDCD;
+    --on-char:#F6F1E6;
+    --on-char-soft:#A7ABB6;
+    --radius:14px;
+    --font:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --step-small:clamp(0.8125rem,0.79rem + 0.1vw,0.9rem);
+    --step-body:clamp(1.0625rem,1rem + 0.3vw,1.22rem);
+    --step-lead:clamp(1.3rem,1.1rem + 0.9vw,1.75rem);
+    --huge:clamp(2.6rem,1.2rem + 7vw,7rem);
+    --gutter:max(22px,env(safe-area-inset-left));
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--char);color:var(--on-char);font-family:var(--font);
+    font-size:var(--step-body);line-height:1.4;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em}
+  h1,h2,h3{margin:0;font-weight:800;line-height:0.9;letter-spacing:-0.045em}
+  p{margin:0;line-height:1.45}
+  a{color:inherit}
+  img{max-width:100%}
+  ::selection{background:var(--lime);color:var(--char)}
+  :focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+
+  .wrap{max-width:1180px;margin:0 auto;padding-inline:var(--gutter)}
+
+  /* nav */
+  .nav{position:absolute;top:0;left:0;right:0;z-index:30}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:26px}
+  .brand{font-weight:900;font-size:21px;letter-spacing:-0.04em}
+  .nav .right{display:flex;align-items:center;gap:24px;font-weight:600;font-size:15px}
+  .nav a{text-decoration:none;color:var(--on-char-soft)} .nav a:hover{color:var(--on-char)}
+  .nav .go{background:var(--lime);color:var(--char);padding:10px 18px;border-radius:999px}
+  .nav .go:hover{background:#fff}
+
+  /* chapters: full-bleed colour fields, hard edges */
+  .chapter{padding-block:clamp(90px,15vh,170px)}
+  .char{background:var(--char);color:var(--on-char)}
+  .coral{background:var(--coral);color:var(--char)}
+  .lime{background:var(--lime);color:var(--char)}
+  .cream{background:var(--cream);color:var(--char)}
+
+  h2.big{font-size:var(--huge)}
+  .coral .soft,.lime .soft{color:#2A1810} .cream .soft{color:#5A5346}
+  .char .soft{color:var(--on-char-soft)}
+
+  /* hero */
+  .hero{position:relative;min-height:100svh;background:var(--char);overflow:hidden;
+    display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .hero .copy{padding:150px var(--gutter) 60px;max-width:640px;justify-self:end;width:100%}
+  .hero h1{font-size:clamp(2.3rem,1.1rem + 3.4vw,3.8rem);color:var(--on-char)}
+  .hero h1 .accent{color:var(--lime)}
+  .hero .sub{margin-top:24px;color:#C3C7D1;max-width:34ch;font-size:var(--step-lead)}
+  .hero .cta-row{margin-top:32px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .hero .mini{margin-top:16px;font-size:var(--step-small);color:var(--on-char-soft)}
+  .stage{position:relative;align-self:stretch;background:var(--coral);
+    clip-path:polygon(14% 0, 100% 0, 100% 100%, 0 100%, 0 12%);
+    display:flex;align-items:center;justify-content:flex-end;padding:44px clamp(40px,7vw,102px) 44px 40px}
+
+  .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;
+    font-size:16px;padding:15px 24px;border-radius:999px;background:var(--lime);color:var(--char);
+    border:0;cursor:pointer;transition:transform .12s ease,background .18s ease;font-family:inherit}
+  .btn:hover{background:#fff;transform:translateY(-2px)}
+  .btn.dark{background:var(--char);color:var(--on-char)} .btn.dark:hover{background:#000;color:#fff}
+  .btn.coral{background:var(--char);color:var(--cream)}
+
+  /* ── POS fragment (data-ui) ─────────────────────────────── */
+  .pos{width:min(100%,430px);background:var(--char);color:var(--on-char);border-radius:var(--radius);
+    overflow:hidden;box-shadow:0 36px 70px -34px rgba(0,0,0,.6); /* taste-skill-ignore: UI real */
+    border:1px solid var(--char-line)} /* taste-skill-ignore: UI real */
+  .pos .pHead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--char-2)}
+  .pos .pHead b{font-size:15px} .pos .pHead span{font-size:12px;color:var(--lime);font-weight:600}
+  .pos .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px}
+  .prod{appearance:none;border:1px solid var(--char-line);background:#1A1C22;color:var(--on-char);
+    border-radius:10px;padding:12px;text-align:left;cursor:pointer;font-family:inherit;
+    transition:transform .1s ease,border-color .15s ease} /* taste-skill-ignore: UI real */
+  .prod:hover{border-color:var(--lime)} .prod:active{transform:scale(.96)}
+  .prod b{display:block;font-size:14px;font-weight:600} .prod span{font-size:12.5px;color:var(--on-char-soft)}
+  .pos .cart{padding:4px 18px 0;min-height:70px}
+  .cline{display:flex;justify-content:space-between;font-size:14.5px;padding:6px 0;color:var(--on-char-soft)}
+  .pos .foot{padding:14px 18px 18px;border-top:1px solid var(--char-line)} /* taste-skill-ignore: UI real */
+  .ttl{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+  .ttl span{font-size:13px;color:var(--on-char-soft)} .ttl b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cobrar{width:100%;background:var(--lime);color:var(--char);border:0;border-radius:12px;padding:15px;
+    font-family:inherit;font-weight:800;font-size:17px;cursor:pointer;letter-spacing:-0.02em}
+  .cobrar:active{transform:scale(.98)}
+  .sold{position:absolute;inset:0;background:var(--lime);color:var(--char);display:flex;
+    align-items:center;justify-content:center;font-size:clamp(34px,7vw,64px);font-weight:900;
+    letter-spacing:-0.05em;opacity:0;pointer-events:none;border-radius:var(--radius)}
+  .sold.show{opacity:1;animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  .posWrap{position:relative}
+
+  /* feature chapter layout */
+  .feat .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,6vw,96px);align-items:center}
+  .feat .txt h2{font-size:clamp(1.9rem,1.1rem + 2.7vw,3.2rem)}
+  .feat .txt p{margin-top:22px;font-size:var(--step-lead);max-width:34ch}
+  .feat .txt .list{margin-top:26px;display:flex;flex-direction:column;gap:12px;font-size:var(--step-body)}
+  .feat .txt .list b{font-weight:700}
+  .feat .shot{justify-self:center}
+  .split{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(40px,6vw,90px);align-items:center}
+  .split .shot{justify-self:center}
+  .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px}
+  .stat .k{border:1px solid var(--char-line);background:#1A1C22;border-radius:10px;padding:12px} /* taste-skill-ignore: UI real */
+  .stat .k b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat .k span{font-size:12px;color:var(--on-char-soft)}
+  .stat .k .up{color:var(--lime);font-weight:700}
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:46px}
+  .gallery figure{margin:0}
+  .gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block}
+  .gallery figcaption{margin-top:12px;font-size:16px;color:var(--on-char-soft);font-weight:600}
+  footer .credits{margin-top:26px;font-size:16px;line-height:1.55;color:#9399AC;max-width:640px}
+  footer .credits a{color:#C7CBD8;text-decoration:underline}
+  @media (max-width:900px){.gallery{grid-template-columns:1fr 1fr;gap:8px}}
+
+  /* how it works — big numbered-by-scale sequence (no boxes) */
+  .how .wrap{max-width:1180px}
+  .how h2{font-size:clamp(2rem,1.2rem + 3.2vw,3.6rem);max-width:16ch}
+  .seq{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,56px)}
+  .seq .s h3{font-size:clamp(1.5rem,1.1rem + 1.4vw,2.2rem);color:#C7320E}
+  .seq .s p{margin-top:12px;color:#5A5346;font-size:var(--step-body)}
+
+  /* close */
+  .close{min-height:66svh;display:flex;align-items:center}
+  .close .wrap{max-width:1180px}
+  .close h2{font-size:var(--huge);max-width:14ch}
+  .close .sub{margin-top:24px;font-size:var(--step-lead);max-width:40ch}
+  .close .cta-row{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px}
+  .close .creds{margin-top:22px;font-size:var(--step-small);opacity:.8}
+
+  footer{background:var(--char);color:var(--on-char-soft);padding:14px 0 64px}
+  footer .fmark{font-size:clamp(60px,17vw,270px);line-height:.8;font-weight:900;letter-spacing:-0.05em;color:#FF6B4D}
+  footer .fbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:20px;font-size:var(--step-small);font-weight:600}
+  footer a{text-decoration:none;color:var(--on-char-soft)} footer a:hover{color:var(--on-char)}
+
+  /* reveal */
+  .rise{opacity:0;transform:translateY(30px)}
+  .rise.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+
+  @media (max-width:620px){.nav .right a:not(.go){display:none}}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;min-height:auto}
+    .hero .copy{justify-self:stretch;max-width:none;padding-top:120px;padding-bottom:40px}
+    .hero .sub{max-width:none}
+    .stage{clip-path:polygon(0 8%,100% 0,100% 100%,0 100%);padding:28px var(--gutter) 44px;min-height:76svh;justify-content:center}
+    .feat .wrap,.seq,.split{grid-template-columns:1fr}
+    .feat .txt p,.feat .txt .list,.close .sub,.hero .sub{max-width:none}
+    .chapter h2,.feat .txt h2,.how h2,.split h2{max-width:none !important}
+    h2.big{font-size:clamp(2rem,1.1rem + 5vw,3.4rem)}
+    .how h2{font-size:clamp(1.8rem,1.1rem + 3vw,3rem)}
+    .seq{gap:34px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .rise{opacity:1;transform:none;transition:none}
+    .btn:hover,.prod:active,.cobrar:active{transform:none}
+    .sold.show{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <span class="brand">OmniBiz</span>
+    <span class="right">
+      <a href="#inventario">Inventario</a>
+      <a href="#fiado">Fiado</a>
+      <a class="go" href="https://marlon-trujillo-jaramillo.github.io/omnibiz-demo/" target="_blank" rel="noopener">Probar la app</a>
+    </span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="copy">
+    <h1>Vende en segundos. <span class="accent">Cobra sin enredos.</span></h1>
+    <p class="sub">El punto de venta e inventario para tu negocio. Toca un producto, cobra, y el stock se actualiza solo.</p>
+    <div class="cta-row">
+      <a class="btn" href="https://marlon-trujillo-jaramillo.github.io/omnibiz-demo/" target="_blank" rel="noopener">Probar la app →</a>
+    </div>
+    <p class="mini">Pruébala aquí mismo: toca productos y cobra.</p>
+  </div>
+  <div class="stage">
+    <div class="posWrap">
+      <article data-ui class="pos" aria-label="Punto de venta de OmniBiz: toca productos para agregarlos, el total suma, y 'Cobrar' cierra la venta.">
+        <div class="pHead"><b>Terminal POS</b><span>● en caja</span></div>
+        <div class="grid">
+          <button class="prod" type="button" data-n="Lavado Básico" data-p="25000"><b>Lavado Básico</b><span>$25.000</span></button>
+          <button class="prod" type="button" data-n="Lavado Completo" data-p="45000"><b>Lavado Completo</b><span>$45.000</span></button>
+          <button class="prod" type="button" data-n="Premium + Cera" data-p="75000"><b>Premium + Cera</b><span>$75.000</span></button>
+          <button class="prod" type="button" data-n="Ambientador" data-p="8000"><b>Ambientador</b><span>$8.000</span></button>
+        </div>
+        <div class="cart" id="cart"><div class="cline" id="emptyLine"><span>Toca un producto para empezar</span><span></span></div></div>
+        <div class="foot">
+          <div class="ttl"><span>Total</span><b id="total">$0</b></div>
+          <button class="cobrar" id="cobrar" type="button">Cobrar</button>
+        </div>
+      </article>
+      <div class="sold" id="sold" aria-hidden="true">¡Vendido!</div>
+    </div>
+  </div>
+</header>
+
+<!-- CHAPTER: inventario (coral) -->
+<section id="inventario" class="chapter coral feat">
+  <div class="wrap">
+    <div class="txt">
+      <h2 class="big">Inventario siempre al día.</h2>
+      <p class="rise">Cada venta descuenta el stock al instante. Defines qué lleva cada producto y te avisa antes de que se acabe.</p>
+      <div class="list rise">
+        <span><b>Entradas y salidas</b> con su costo, para saber tu margen real.</span>
+        <span><b>Alertas de bajo stock</b> antes de quedarte sin vender.</span>
+        <span><b>Por sucursal:</b> cada local con su propio inventario.</span>
+      </div>
+    </div>
+    <div class="shot">
+      <article data-ui class="pos" aria-label="Inventario de OmniBiz con niveles de stock y una alerta de bajo stock.">
+        <div class="pHead"><b>Inventario</b><span>23 productos</span></div>
+        <div class="cart" style="padding:14px 18px">
+          <div class="cline"><span>Shampoo concentrado</span><span>16.8 L</span></div>
+          <div class="cline"><span>Cera líquida</span><span>7.2 L</span></div>
+          <div class="cline"><span>Microfibras</span><span style="color:var(--coral)">9 · bajo</span></div>
+          <div class="cline"><span>Ambientador</span><span>120 u</span></div>
+        </div>
+        <div class="foot"><div class="ttl"><span>Costo del lavado Completo</span><b style="font-size:20px">$6.400</b></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER: fiado (charcoal) -->
+<section id="fiado" class="chapter char feat">
+  <div class="wrap">
+    <div class="txt">
+      <h2 class="big">El fiado, sin cuaderno.</h2>
+      <p class="rise">Vende a crédito con un toque. Guarda quién te debe, cuánto y desde cuándo. Nada de hojas sueltas.</p>
+      <div class="list rise">
+        <span><b>Saldo por cliente</b>, siempre al día.</span>
+        <span><b>Abonos</b> que se descuentan solos de la deuda.</span>
+        <span><b>Historial</b> de cada cliente y lo que compra.</span>
+      </div>
+    </div>
+    <div class="shot">
+      <article data-ui class="pos" aria-label="Clientes y fiado en OmniBiz, con saldos pendientes.">
+        <div class="pHead"><b>Clientes · fiado</b><span>$184.000 por cobrar</span></div>
+        <div class="cart" style="padding:14px 18px">
+          <div class="cline"><span>Laura Pérez</span><span style="color:var(--lime)">al día</span></div>
+          <div class="cline"><span>Juan Martínez</span><span style="color:var(--coral)">debe $84.000</span></div>
+          <div class="cline"><span>Sofía Ramírez</span><span style="color:var(--coral)">debe $100.000</span></div>
+          <div class="cline"><span>Andrés Gómez</span><span style="color:var(--lime)">al día</span></div>
+        </div>
+        <div class="foot"><button class="cobrar" type="button" tabindex="-1" style="pointer-events:none">Registrar abono</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER: para quién (charcoal, fotos reales) -->
+<section class="chapter char">
+  <div class="wrap">
+    <h2 class="" style="font-size:clamp(2rem,1.2rem + 3.2vw,3.6rem);max-width:15ch">Hecho para tu mostrador.</h2>
+    <p class="rise soft" style="margin-top:22px;font-size:var(--step-lead);max-width:48ch">
+      Tienda, puesto de mercado, café, panadería, lavadero, barbería. Si vendes de mostrador, OmniBiz te lleva la caja, el stock y el fiado — sin complicarte.
+    </p>
+    <div class="gallery">
+      <figure><img src="assets/dscf0980-a-bustling-outdoor-market-stall-where.jpg" width="1920" height="1280" alt="Una vendedora joven empaca productos frescos en un puesto de mercado concurrido." loading="lazy" decoding="async"><figcaption>La plaza de mercado</figcaption></figure>
+      <figure><img src="assets/colorful-fruit-vegetables-market-stall.webp" width="1024" height="683" alt="Puesto de frutas y verduras con una exhibición colorida." loading="lazy" decoding="async"><figcaption>El puesto de frutas</figcaption></figure>
+      <figure><img src="assets/barista-prepares-espresso-at-coffee-shop.jpg" width="1920" height="1280" alt="Un barista prepara un espresso detrás del mostrador de una cafetería." loading="lazy" decoding="async"><figcaption>El café de la esquina</figcaption></figure>
+      <figure><img src="assets/bread-window-display-sugardough.jpg" width="1024" height="768" alt="Vitrina de una panadería con panes y repostería en exhibición." loading="lazy" decoding="async"><figcaption>La panadería</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER: offline (lime) -->
+<section class="chapter lime">
+  <div class="wrap split">
+    <div>
+      <h2 class="big" style="max-width:12ch">Vende sin señal.</h2>
+      <p class="rise" style="margin-top:26px;font-size:var(--step-lead);max-width:40ch">
+        Se cae la señal y sigues vendiendo. Todo vive <b>en tu dispositivo, cifrado</b> (AES-256) — no en un servidor ajeno. Y lo instalas como app en Android o iPhone, sin tienda.
+      </p>
+      <div class="rise" style="margin-top:30px;display:flex;flex-wrap:wrap;gap:14px 36px;font-weight:700;font-size:var(--step-lead)">
+        <span>Vende offline</span><span>Cifrado local</span><span>Instalable como app</span>
+      </div>
+    </div>
+    <div class="shot">
+      <article data-ui class="pos" style="max-width:360px" aria-label="Recibo de una venta pagada en OmniBiz.">
+        <div class="pHead"><b>Recibo</b><span>● pagado</span></div>
+        <div class="cart" style="padding:14px 18px">
+          <div class="cline"><span>Lavado Completo</span><span>$45.000</span></div>
+          <div class="cline"><span>Premium + Cera</span><span>$75.000</span></div>
+          <div class="cline"><span>Ambientador</span><span>$8.000</span></div>
+        </div>
+        <div class="foot">
+          <div class="ttl"><span>Total · efectivo</span><b style="font-size:24px">$128.000</b></div>
+          <div class="cline" style="padding-top:8px"><span>Autolavado El Sol · 14:32</span><span>#0481</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS (cream) -->
+<section class="chapter cream how">
+  <div class="wrap split" style="align-items:start">
+    <div>
+      <h2 class="">Tu día, en tres pasos.</h2>
+      <div class="seq" style="grid-template-columns:1fr;gap:28px;margin-top:40px">
+        <div class="s rise"><h3>Carga tus productos</h3><p>Nombre, precio y, si quieres, lo que consume cada uno. Una sola vez.</p></div>
+        <div class="s rise"><h3>Vende y cobra</h3><p>Tocas, cobras, imprimes o compartes el recibo. El stock baja solo.</p></div>
+        <div class="s rise"><h3>Cuadra el día</h3><p>Ves tus ventas, tu margen y lo que se está acabando. Sin cuentas a mano.</p></div>
+      </div>
+    </div>
+    <div class="shot">
+      <article data-ui class="pos" style="max-width:420px" aria-label="Cierre del día en OmniBiz: ventas, margen y productos más vendidos.">
+        <div class="pHead"><b>Cierre del día</b><span>hoy</span></div>
+        <div class="stat">
+          <div class="k"><b>$842.000</b><span>Ventas · <span class="up">+12%</span></span></div>
+          <div class="k"><b>41%</b><span>Margen del día</span></div>
+        </div>
+        <div class="cart" style="padding:2px 18px 6px">
+          <div class="cline"><span>Lavado Completo · 11</span><span>$495.000</span></div>
+          <div class="cline"><span>Premium + Cera · 4</span><span>$300.000</span></div>
+          <div class="cline"><span>Lavado Básico · 2</span><span>$50.000</span></div>
+        </div>
+        <div class="foot"><div class="ttl"><span>Por cobrar (fiado)</span><b style="font-size:20px">$184.000</b></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSE (coral) -->
+<section class="chapter coral close">
+  <div class="wrap">
+    <h2 class="big">Pruébala ahora mismo.</h2>
+    <p class="rise sub">Ábrela en el navegador, ponle un PIN e instálala en tu celular. Sin registro, sin instalar nada de la tienda.</p>
+    <div class="cta-row rise">
+      <a class="btn dark" href="https://marlon-trujillo-jaramillo.github.io/omnibiz-demo/" target="_blank" rel="noopener">Abrir OmniBiz →</a>
+    </div>
+    <p class="creds rise">Offline · cifrado en tu dispositivo · instalable en Android y iPhone.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fmark" aria-hidden="true">OmniBiz</div>
+    <div class="fbar">
+      <span>Punto de venta e inventario · para pequeños negocios</span>
+      <a href="mailto:tj.marlon0605@gmail.com">tj.marlon0605@gmail.com</a>
+    </div>
+    <p class="credits">Fotografías: <a href="https://www.rawpixel.com/image/3284018/free-photo-image-farmers-market-vegetables-store-fruit-shop">“Colorful fruit vegetables market stall”</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>, vía rawpixel; <a href="https://commons.wikimedia.org/w/index.php?curid=187311853">“Barista prepares espresso at coffee shop”</a> por Shixart1985, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, vía Wikimedia Commons; <a href="https://www.flickr.com/photos/10559879@N00/2475218581">“Bread window display - Sugardough”</a> por avlxyz, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, vía Flickr; <a href="https://commons.wikimedia.org/w/index.php?curid=195229494">“Outdoor market stall”</a> por PattayaPatrol, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, vía Wikimedia Commons. Las fotos muestran el mundo de estos negocios, no son clientes de OmniBiz.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fmt = function(n){ return '$' + n.toLocaleString('es-CO'); };
+
+  // ── Interactive POS (the live thing) ──
+  var cart = document.getElementById('cart');
+  var totalEl = document.getElementById('total');
+  var emptyLine = document.getElementById('emptyLine');
+  var sold = document.getElementById('sold');
+  var items = [];
+  function render(){
+    if(items.length===0){ cart.innerHTML=''; cart.appendChild(emptyLine); }
+    else {
+      cart.innerHTML='';
+      items.forEach(function(it){
+        var d=document.createElement('div'); d.className='cline';
+        d.innerHTML='<span>'+it.n+'</span><span>'+fmt(it.p)+'</span>';
+        cart.appendChild(d);
+      });
+    }
+    var sum = items.reduce(function(a,b){return a+b.p;},0);
+    animateTotal(sum);
+  }
+  var shown=0;
+  function animateTotal(target){
+    if(reduce){ totalEl.textContent=fmt(target); shown=target; return; }
+    var start=shown, t0=null, dur=380;
+    function step(ts){ if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/dur);
+      var v=Math.round(start+(target-start)*(1-Math.pow(1-k,3)));
+      totalEl.textContent=fmt(v); if(k<1) requestAnimationFrame(step); else shown=target; }
+    requestAnimationFrame(step);
+  }
+  document.querySelectorAll('.prod').forEach(function(b){
+    b.addEventListener('click', function(){
+      items.push({n:b.getAttribute('data-n'), p:parseInt(b.getAttribute('data-p'),10)});
+      render();
+    });
+  });
+  document.getElementById('cobrar').addEventListener('click', function(){
+    if(items.length===0){ items.push({n:'Lavado Completo',p:45000}); render(); }
+    sold.classList.add('show');
+    setTimeout(function(){ sold.classList.remove('show'); items=[]; render(); }, 1100);
+  });
+
+  // ── Reveal on scroll ──
+  var risers=document.querySelectorAll('.rise');
+  if(reduce){ risers.forEach(function(r){r.classList.add('in');}); }
+  else {
+    var obs=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          var sibs=Array.prototype.slice.call(e.target.parentElement.querySelectorAll('.rise'));
+          var i=Math.max(0,sibs.indexOf(e.target));
+          e.target.style.transitionDelay=(i*80)+'ms';
+          e.target.classList.add('in'); obs.unobserve(e.target);
+        }
+      });
+    },{rootMargin:'0px 0px -12% 0px',threshold:0.12});
+    risers.forEach(function(r){obs.observe(r);});
+  }
+})();
+</script>
+</body>
+</html>
