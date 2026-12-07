@@ -155,6 +155,30 @@
   footer .fbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:20px;font-size:var(--step-small);font-weight:600}
   footer a{text-decoration:none;color:var(--ink-mute)} footer a:hover{color:var(--ink)}
 
+  /* ── El mostrador (spec 028, escena 4): los productos pasan por el lector y OmniBiz anota ── */
+  .mostrador{height:380vh;position:relative;background:var(--lav-soft)}
+  .m-escena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--lav-soft)}
+  #m-lienzo{position:absolute;inset:0;width:100%;height:100%}
+  .m-velo{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to top,rgba(238,235,253,.98) 0%,rgba(238,235,253,.86) 34%,transparent 52%)}
+  .m-texto{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:0 var(--gutter) clamp(24px,5vh,64px);color:var(--ink)}
+  .m-texto .fnum{font-size:var(--step-small);font-weight:600;color:var(--lav-deep);margin-bottom:10px}
+  .m-texto h2{font-size:clamp(2rem,1.3rem + 2.8vw,3.6rem);max-width:15ch}
+  .m-texto h2 em{font-style:normal;color:var(--lav-deep)}
+  .m-eventos{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;line-height:1.4}
+  .m-eventos li{display:grid;grid-template-columns:7.5em 1fr;gap:14px;align-items:baseline;padding:11px 0;
+    border-top:1px solid #D9D4F3;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+  .m-eventos li.on{opacity:1;transform:none}
+  .m-eventos li span{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--lav-deep)}
+  .m-pista{margin-top:18px;font-size:var(--step-small);color:var(--ink-mute)}
+  @media (max-width:899px){.m-eventos li.viejo,.m-eventos li:not(.on){display:none}.m-pista{display:none}}
+  @media (min-width:900px){
+    .m-velo{background:linear-gradient(to right,rgba(238,235,253,.98) 0%,rgba(238,235,253,.8) 30%,transparent 46%)}
+    .m-texto{justify-content:center;padding-bottom:0;padding-left:max(var(--gutter),5vw)}
+    .m-texto>*{max-width:460px}
+  }
+
   /* reveal */
   .rise{opacity:0;transform:translateY(30px)}
   .rise.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -177,6 +201,15 @@
     .rise{opacity:1;transform:none;transition:none}
     .btn:hover,.prod:active,.cobrar:active{transform:none}
     .sold.show{animation:none}
+    .mostrador{height:auto}
+    .m-escena{position:relative}
+    .m-eventos li{opacity:1;transform:none;transition:none}
+    .m-pista{display:none}
+  }
+  @media (prefers-reduced-motion:reduce) and (max-width:899px){
+    .m-escena{height:auto;min-height:100svh}
+    .m-texto{position:relative;padding-top:clamp(340px,52svh,480px)}
+    .m-eventos li:not(.on){display:grid}
   }
 </style>
 </head>
@@ -223,6 +256,26 @@
     </div>
   </div>
 </header>
+
+<main>
+<!-- El mostrador (spec 028): los productos pasan por el lector con el scroll y OmniBiz anota cada venta -->
+<section class="mostrador" id="mostrador" aria-labelledby="mostrador-t">
+  <div class="m-escena" id="m-escena">
+    <canvas id="m-lienzo" aria-hidden="true"></canvas>
+    <div class="m-velo" aria-hidden="true"></div>
+    <div class="m-texto">
+      <p class="fnum">En el mostrador · Tienda Doña Rosa</p>
+      <h2 id="mostrador-t">Pasa por el lector. <em>OmniBiz</em> lleva la cuenta.</h2>
+      <ol class="m-eventos" id="m-eventos">
+        <li data-cap="0"><span>Venta</span>El café molido pasa por el lector y entra a la venta: $16.900.</li>
+        <li data-cap="1"><span>Tiquete</span>La leche sale impresa en el tiquete, renglón a renglón, con su precio.</li>
+        <li data-cap="2"><span>Inventario</span>Queda 3 de pan tajado: OmniBiz lo marca como stock bajo.</li>
+        <li data-cap="3"><span>Sin señal</span>Total $32.500, cobrado y guardado cifrado en el celular. Sin internet.</li>
+      </ol>
+      <p class="m-pista" aria-hidden="true">Baja para pasar los productos ↓</p>
+    </div>
+  </div>
+</section>
 
 <!-- CHAPTER: inventario (coral) -->
 <section id="inventario" class="chapter lav feat">
@@ -364,6 +417,8 @@
   </div>
 </section>
 
+</main>
+
 <footer>
   <div class="wrap">
     <div class="fmark" aria-hidden="true">OmniBiz</div>
@@ -375,6 +430,7 @@
   </div>
 </footer>
 
+<script src="escenas/escena-mostrador.js"></script>
 <script>
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -419,6 +475,39 @@
     sold.classList.add('show');
     setTimeout(function(){ sold.classList.remove('show'); items=[]; render(); }, 1100);
   });
+
+  // ── El mostrador: la escena (bundle de lavadero/web_cliente, npm run escenas) sigue al scroll ──
+  var mEsc = document.getElementById('m-escena');
+  if(mEsc && window.EscenaMostrador){
+    var mSec = document.getElementById('mostrador');
+    var mPista = document.querySelector('.m-pista');
+    var mEv = Array.prototype.slice.call(document.querySelectorAll('#m-eventos li'));
+    var mostrador = EscenaMostrador.montarMostrador({
+      caja: mEsc,
+      lienzo: document.getElementById('m-lienzo'),
+      rotulo: 'Tienda Doña Rosa',
+      progresoInicial: reduce ? 1 : 0,
+      alCambiar: function(p){
+        var cap = EscenaMostrador.capituloDe(p);
+        var vendido = EscenaMostrador.totalDe(p) > 0;
+        mPista.style.visibility = p > 0.03 ? 'hidden' : 'visible';
+        mEv.forEach(function(li){
+          var k = Number(li.getAttribute('data-cap'));
+          li.classList.toggle('on', reduce || (vendido && k <= cap));
+          li.classList.toggle('viejo', !reduce && k < cap);
+        });
+      }
+    });
+    if(!reduce){
+      var leerM = function(){
+        var r = mSec.getBoundingClientRect();
+        mostrador.irA(-r.top / (r.height - innerHeight));
+      };
+      addEventListener('scroll', leerM, {passive:true});
+      addEventListener('resize', leerM);
+      leerM();
+    }
+  }
 
   // ── Reveal on scroll ──
   var risers=document.querySelectorAll('.rise');
